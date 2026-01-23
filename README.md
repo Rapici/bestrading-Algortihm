@@ -54,7 +54,7 @@ cp .env.example .env
 ## Install and run (development)
 
 ```bash
-cd trading-analysis-app
+cd AITrading
 npm install
 npm run dev
 ```
