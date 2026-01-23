@@ -1,0 +1,206 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* stylelint-disable at-rule-no-unknown */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+/* stylelint-enable at-rule-no-unknown */
+
+:root {
+  --tv-bg-primary: #131722;
+  --tv-bg-secondary: #1e222d;
+  --tv-bg-tertiary: #2a2e39;
+  --tv-text-primary: #d1d4dc;
+  --tv-text-secondary: #787b86;
+  --tv-accent-blue: #2962ff;
+  --tv-accent-green: #26a69a;
+  --tv-accent-red: #ef5350;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: var(--tv-bg-primary);
+  color: var(--tv-text-primary);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--tv-bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--tv-bg-tertiary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #363a45;
+}
+
+/* Chart container styles */
+.chart-container {
+  background: var(--tv-bg-secondary);
+  border-radius: 8px;
+  border: 1px solid var(--tv-bg-tertiary);
+  overflow: hidden;
+}
+
+/* Indicator toggle button styles */
+.indicator-toggle {
+  @apply px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200;
+  @apply border border-transparent;
+}
+
+.indicator-toggle.active {
+  @apply bg-tv-accent-blue/20 border-tv-accent-blue text-tv-accent-blue;
+}
+
+.indicator-toggle.inactive {
+  @apply bg-tv-bg-tertiary text-tv-text-secondary hover:bg-tv-bg-hover;
+}
+
+/* Analysis summary card */
+.analysis-card {
+  @apply bg-tv-bg-secondary rounded-lg border border-tv-border p-4;
+}
+
+/* Price level indicators */
+.support-level {
+  border-bottom: 2px dashed var(--tv-accent-green);
+}
+
+.resistance-level {
+  border-bottom: 2px dashed var(--tv-accent-red);
+}
+
+/* Loading animation */
+.loading-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--tv-bg-secondary) 0%,
+    var(--tv-bg-tertiary) 50%,
+    var(--tv-bg-secondary) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Dropzone styles */
+.dropzone {
+  @apply border-2 border-dashed border-tv-border rounded-xl p-8;
+  @apply transition-all duration-300 cursor-pointer;
+  @apply hover:border-tv-accent-blue hover:bg-tv-accent-blue/5;
+}
+
+.dropzone.active {
+  @apply border-tv-accent-blue bg-tv-accent-blue/10;
+}
+
+/* Pattern highlight overlay */
+.pattern-overlay {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.3;
+  transition: opacity 0.2s;
+}
+
+.pattern-overlay:hover {
+  opacity: 0.5;
+}
+
+/* Tooltip styles */
+.tooltip {
+  @apply absolute z-50 px-3 py-2 text-sm;
+  @apply bg-tv-bg-tertiary text-tv-text-primary;
+  @apply rounded-md shadow-lg border border-tv-border;
+  @apply animate-fade-in;
+}
+
+/* Analysis badge */
+.badge {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+}
+
+.badge-bullish {
+  @apply bg-tv-accent-green/20 text-tv-accent-green;
+}
+
+.badge-bearish {
+  @apply bg-tv-accent-red/20 text-tv-accent-red;
+}
+
+.badge-neutral {
+  @apply bg-tv-text-secondary/20 text-tv-text-secondary;
+}
+
+/* Panel styles */
+.panel {
+  @apply bg-tv-bg-secondary border border-tv-border rounded-lg;
+}
+
+.panel-header {
+  @apply px-4 py-3 border-b border-tv-border flex items-center justify-between;
+}
+
+.panel-body {
+  @apply p-4;
+}
+
+/* Button styles */
+.btn-primary {
+  @apply px-4 py-2 bg-tv-accent-blue text-white rounded-lg;
+  @apply hover:bg-tv-accent-blue/90 transition-colors;
+  @apply font-medium text-sm;
+}
+
+.btn-secondary {
+  @apply px-4 py-2 bg-tv-bg-tertiary text-tv-text-primary rounded-lg;
+  @apply hover:bg-tv-bg-hover transition-colors;
+  @apply font-medium text-sm border border-tv-border;
+}
+
+/* Input styles */
+.input {
+  @apply w-full px-3 py-2 bg-tv-bg-tertiary border border-tv-border rounded-lg;
+  @apply text-tv-text-primary placeholder-tv-text-muted;
+  @apply focus:outline-none focus:ring-2 focus:ring-tv-accent-blue focus:border-transparent;
+  @apply transition-all duration-200;
+}
+
+/* Select styles */
+.select {
+  @apply w-full px-3 py-2 bg-tv-bg-tertiary border border-tv-border rounded-lg;
+  @apply text-tv-text-primary appearance-none cursor-pointer;
+  @apply focus:outline-none focus:ring-2 focus:ring-tv-accent-blue focus:border-transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23787b86'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+}

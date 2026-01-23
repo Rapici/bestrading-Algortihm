@@ -1,0 +1,15 @@
+# Python Backend for Chart Image Analysis
+# Uses FastAPI and AI vision capabilities for chart analysis
+
+fastapi==0.109.0
+uvicorn==0.27.0
+python-multipart==0.0.6
+pillow==10.2.0
+numpy==1.26.3
+opencv-python-headless==4.9.0.80
+openai==1.10.0
+httpx==0.26.0
+pydantic==2.5.3
+python-dotenv==1.0.0
+scipy==1.12.0
+scikit-image==0.22.0
