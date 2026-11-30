@@ -2,16 +2,90 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import {
   BarChart3,
   TrendingUp,
   Menu,
   X,
-  Github,
+  ChevronDown,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useAppStore, LanguageCode } from '@/store/useAppStore';
+
+const LANGUAGES: { code: LanguageCode; name: string; flag: React.ReactNode }[] = [
+  {
+    code: 'ca',
+    name: 'Català',
+    flag: <FlagCatalonia className="w-5 h-4 rounded-sm" />,
+  },
+  { code: 'es', name: 'Español', flag: <span className="text-base leading-none">🇪🇸</span> },
+  { code: 'en', name: 'English', flag: <span className="text-base leading-none">🇬🇧</span> },
+];
+
+function FlagCatalonia({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 9 5" className={className} aria-hidden="true">
+      <rect width="9" height="5" fill="#FCDD09" />
+      <rect y="0.5556" width="9" height="0.5556" fill="#DA121A" />
+      <rect y="1.6667" width="9" height="0.5556" fill="#DA121A" />
+      <rect y="2.7778" width="9" height="0.5556" fill="#DA121A" />
+      <rect y="3.8889" width="9" height="0.5556" fill="#DA121A" />
+    </svg>
+  );
+}
+
+function LanguageDropdown() {
+  const [open, setOpen] = React.useState(false);
+  const { language, setLanguage } = useAppStore();
+  const containerRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const current = LANGUAGES.find((lang) => lang.code === language) ?? LANGUAGES[0];
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        onClick={() => setOpen(!open)}
+        className="flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm text-tv-text-secondary hover:text-tv-text-primary hover:bg-tv-bg-tertiary transition-colors"
+      >
+        {current.flag}
+        <span>{current.name}</span>
+        <ChevronDown className="w-4 h-4" />
+      </button>
+
+      {open && (
+        <div className="absolute right-0 mt-2 w-40 rounded-lg border border-tv-border bg-tv-bg-secondary shadow-lg overflow-hidden z-50">
+          {LANGUAGES.map((lang) => (
+            <button
+              key={lang.code}
+              onClick={() => {
+                setLanguage(lang.code);
+                setOpen(false);
+              }}
+              className="w-full flex items-center gap-2 px-3 py-2 text-sm text-tv-text-secondary hover:text-tv-text-primary hover:bg-tv-bg-tertiary transition-colors"
+            >
+              {lang.flag}
+              <span>{lang.name}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function Header() {
+  const t = useTranslations();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   return (
@@ -25,7 +99,7 @@ export function Header() {
               </div>
               <div>
                 <h1 className="text-lg font-bold text-tv-text-primary">
-                  AITrading
+                  {t('header.title')}
                 </h1>
                 <p className="text-[10px] text-tv-text-muted -mt-0.5">
                   AI-Powered Technical Analysis
@@ -41,14 +115,7 @@ export function Header() {
 
           {/* Desktop actions */}
           <div className="hidden md:flex items-center gap-3">
-            <a
-              href="https://github.com/ErTasselli"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-2 text-tv-text-secondary hover:text-tv-text-primary transition-colors"
-            >
-              <Github className="w-5 h-5" />
-            </a>
+            <LanguageDropdown />
           </div>
 
           {/* Mobile menu button */}
@@ -135,17 +202,6 @@ export function Footer() {
 
           <div className="flex items-center gap-6 text-sm text-tv-text-muted">
             {/* Footer links removed per request */}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <a
-              href="https://github.com/ErTasselli"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-2 text-tv-text-muted hover:text-tv-text-primary transition-colors"
-            >
-              <Github className="w-5 h-5" />
-            </a>
           </div>
         </div>
       </div>

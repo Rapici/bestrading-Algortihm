@@ -1,0 +1,164 @@
+{
+  "header": {
+    "title": "AITrading",
+    "search": "Cercar"
+  },
+  "hero": {
+    "badge": "Anàlisi Tècnica en Temps Real",
+    "titlePrefix": "Analitza Qualsevol",
+    "titleHighlight": "Símbol de Mercat",
+    "subtitle": "Cerca qualsevol acció, criptomoneda, parell de divises o ETF i obtén anàlisi tècnica instantània amb nivells de suport/resistència, indicadors, patrons i senyals de trading potenciats per IA."
+  },
+  "search": {
+    "placeholder": "Cerca un símbol (p. ex. AAPL, BTC-USD, EUR=X)",
+    "quickAccess": "Accés ràpid:",
+    "resultsTitle": "Resultats de Cerca",
+    "recentTitle": "Cerques Recents",
+    "popularTitle": "Símbols Populars",
+    "searching": "Cercant...",
+    "noResults": "No s'han trobat resultats",
+    "tip": "💡 Consell: Cerca accions (AAPL), criptomonedes (BTC-USD), divises (EUR=X) o ETFs (SPY)"
+  },
+  "market": {
+    "bias": "Biaix de Mercat",
+    "bullish": "Alcista",
+    "bearish": "Baixista",
+    "neutral": "Neutral",
+    "analyzing": "Analitzant",
+    "statePre": "(Pre-mercat)",
+    "statePost": "(Post-mercat)",
+    "stateClosed": "(Tancat)"
+  },
+  "price": {
+    "levels": "Nivells de Preu Clau",
+    "resistance": "Resistència",
+    "support": "Suport",
+    "major": "Major",
+    "immediate": "Immediat",
+    "allLevels": "Tots els Nivells Detectats ({count})"
+  },
+  "indicators": {
+    "title": "Indicadors",
+    "showAll": "Mostrar Tots",
+    "showLess": "Mostrar Menys",
+    "priceLevels": "Nivells de Preu",
+    "movingAverages": "Mitjanes Mòbils",
+    "patternsOverlays": "Patrons i Superposicions",
+    "oscillators": "Oscil·ladors",
+    "supportResistance": "Suport i Resistència",
+    "trendLines": "Línies de Tendència",
+    "chartPatterns": "Patrons de Gràfic",
+    "volume": "Volum"
+  },
+  "signals": {
+    "title": "Senyals de Trading",
+    "weak": "feble",
+    "moderate": "moderat",
+    "strong": "fort"
+  },
+  "patterns": {
+    "title": "Patrons Detectats",
+    "confidence": "{value}% conf."
+  },
+  "analysis": {
+    "confidence": "Confiança: {value}%",
+    "recommendation": "Recomanació de l'Anàlisi",
+    "analyzedAt": "Analitzat el: {date}",
+    "candles": "{count} espelmes"
+  },
+  "news": {
+    "title": "Notícies i dades fonamentals",
+    "loading": "Carregant...",
+    "notConfigured": "Font no configurada al servidor",
+    "error": "Error carregant les dades.",
+    "noData": "Sense dades disponibles."
+  },
+  "ai": {
+    "title": "Anàlisi amb IA",
+    "analyze": "Analitzar amb IA",
+    "retry": "Tornar a analitzar",
+    "analyzing": "Analitzant {symbol}...",
+    "providerNotConfigured": "Proveïdor no configurat al servidor.",
+    "unknownError": "Error desconegut analitzant el símbol.",
+    "networkError": "Error de xarxa analitzant el símbol."
+  },
+  "currency": {
+    "eur": "EUR",
+    "usd": "USD"
+  },
+  "common": {
+    "more": "+{count} més",
+    "refresh": "Actualitzar",
+    "invalidSymbol": "Símbol no vàlid",
+    "loadingSymbol": "Carregant dades de {symbol}..."
+  },
+  "indicatorHelp": {
+    "supportResistance": "Nivells de preu on l'actiu ha mostrat historicament dificultat per superar (resistència) o caure per sota (suport).",
+    "trendLines": "Línies traçades sobre mínims o màxims rellevants per visualitzar la direcció de la tendència.",
+    "ema20": "Mitjana mòbil exponencial de 20 períodes. Dona més pes als preus recents; útil per detectar la tendència a curt termini.",
+    "ema50": "Mitjana mòbil exponencial de 50 períodes. Mostra la tendència a mitjà termini.",
+    "sma200": "Mitjana mòbil simple de 200 períodes. Referència clàssica de tendència a llarg termini.",
+    "chartPatterns": "Formacions gràfiques recurrents (triangles, canals, ruptures...) que poden anticipar moviments de preu.",
+    "volume": "Nombre de títols negociats en cada període. Confirma (o contradiu) la força d'un moviment de preu.",
+    "rsi": "Índex de Força Relativa (0-100). Per sobre de 70 indica sobrecompra; per sota de 30, sobrevenda.",
+    "macd": "Convergència/Divergència de Mitjanes Mòbils. Mesura l'impuls comparant dues mitjanes exponencials."
+  },
+  "chart": {
+    "dateFrom": "Data inici",
+    "dateTo": "Data fi",
+    "applyRange": "Aplicar rang"
+  },
+  "forecast": {
+    "title": "Quant Forecast",
+    "probabilityOfGain": "Probabilitat de Guany",
+    "range80": "Rang del 80%",
+    "var": "VaR (95%)",
+    "expectedShortfall": "Expected Shortfall",
+    "horizon": "Horitzó: {count} períodes",
+    "notAvailable": "Previsió no disponible per a aquest símbol.",
+    "disclaimer": "GARCH(1,1)-t + HMM de règims + Filtered Historical Simulation ({count} camins). No és consell d'inversió.",
+    "regime": "Règim Actual",
+    "regimeLowVol": "Baixa Volatilitat",
+    "regimeHighVol": "Alta Volatilitat",
+    "regimeProbability": "Prob. d'alta volatilitat: {value}%",
+    "varByRegime": "VaR per Règim",
+    "tailIndex": "Índex de Cua (EVT)",
+    "pathCount": "{count} camins simulats"
+  },
+  "trading": {
+    "buy": "COMPRA",
+    "sell": "VENDA",
+    "hold": "MANTENIR",
+    "positionSize": "Mida de Posició",
+    "stopLoss": "Stop-Loss",
+    "takeProfit": "Take-Profit",
+    "riskReward": "Ràtio Risc/Benefici",
+    "noPosition": "Sense entrada clara; es recomana esperar confirmació.",
+    "method": "Mètode: Half-Kelly",
+    "winProbability": "Prob. d'Encert",
+    "payoffRatio": "Ràtio Guany/Pèrdua",
+    "reductionConsecutiveLosses": "⚠ Reduïda per 3+ pèrdues consecutives",
+    "reductionDrawdown": "⚠ Reduïda per drawdown >5%",
+    "stopEngine": "Motor de Stops",
+    "stopAtr": "ATR",
+    "stopTrailing": "Trailing (EMA20)",
+    "stopStructure": "Estructura",
+    "stopTime": "Stop temporal: {count} períodes"
+  },
+  "research": {
+    "title": "Research Report",
+    "subtitle": "Resum de l'estratègia de backtest per a {symbol}",
+    "equityCurve": "Corba d'Equity",
+    "drawdown": "Drawdown",
+    "maxDrawdown": "Drawdown Màxim",
+    "sharpeRatio": "Ràtio de Sharpe",
+    "weaknesses": "Debilitats del Model",
+    "backToSymbol": "Tornar al símbol",
+    "loading": "Calculant l'informe...",
+    "weaknessTransactionCosts": "No té en compte comissions ni lliscament (slippage) en l'execució.",
+    "weaknessGaussianTail": "Assumeix retorns amb distribució normal; infravalora esdeveniments extrems.",
+    "weaknessLimitedHistory": "Backtest sobre un històric limitat; pot no representar tots els règims de mercat.",
+    "weaknessSimplifiedStrategy": "L'estratègia (EMA 20 vs EMA 50) és simplificada i només il·lustrativa.",
+    "weaknessNoRegimeChange": "No s'adapta a canvis de règim de volatilitat ni a notícies macroeconòmiques."
+  }
+}

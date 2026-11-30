@@ -4,9 +4,13 @@ import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import { useAppStore } from '@/store/useAppStore';
 import AnalysisSummary from '@/components/AnalysisSummary';
 import IndicatorPanel from '@/components/IndicatorPanel';
+import QuantForecastPanel from '@/components/QuantForecastPanel';
+import NewsPanel from '@/components/NewsPanel';
+import AIAnalysisPanel from '@/components/AIAnalysisPanel';
 import { Header, Footer } from '@/components/Layout';
 import {
   BarChart3,
@@ -16,6 +20,7 @@ import {
   ChevronRight,
   Search,
   ArrowLeft,
+  FileSearch,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -56,11 +61,19 @@ interface RealtimeQuote {
 }
 
 export default function SymbolPage() {
+  const t = useTranslations();
   const params = useParams();
   const router = useRouter();
   const symbol = (params.symbol as string)?.toUpperCase();
   
-  const { analysisResult, setAnalysisResult, setIsAnalyzing, isAnalyzing } = useAppStore();
+  const {
+    analysisResult,
+    setAnalysisResult,
+    setIsAnalyzing,
+    isAnalyzing,
+    displayCurrency,
+    setDisplayCurrency,
+  } = useAppStore();
   const [selectedTimeframe, setSelectedTimeframe] = useState('1d');
   const [currentName, setCurrentName] = useState('');
   const [realtimeQuote, setRealtimeQuote] = useState<RealtimeQuote | null>(null);
@@ -72,7 +85,9 @@ export default function SymbolPage() {
     if (!symbol) return;
     
     try {
-      const response = await fetch(`/api/quote?symbol=${encodeURIComponent(symbol)}`);
+      const response = await fetch(
+        `/api/quote?symbol=${encodeURIComponent(symbol)}&currency=${displayCurrency}`
+      );
       if (response.ok) {
         const data = await response.json();
         // Ensure all values are valid numbers
@@ -93,7 +108,7 @@ export default function SymbolPage() {
     } catch (error) {
       // ignore quote fetch errors silently
     }
-  }, [symbol]);
+  }, [symbol, displayCurrency]);
 
   // Fetch market data and analysis
   const fetchAnalysis = useCallback(async (timeframe: string) => {
@@ -175,7 +190,7 @@ export default function SymbolPage() {
   if (!symbol) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p className="text-tv-text-secondary">Invalid symbol</p>
+        <p className="text-tv-text-secondary">{t('common.invalidSymbol')}</p>
       </div>
     );
   }
@@ -216,7 +231,11 @@ export default function SymbolPage() {
                           analysisResult.summary.bias === 'bearish' && "bg-tv-negative/20 text-tv-negative",
                           analysisResult.summary.bias === 'neutral' && "bg-tv-text-muted/20 text-tv-text-muted"
                         )}>
-                          {analysisResult.summary.bias.toUpperCase()}
+                          {analysisResult.summary.bias === 'bullish'
+                            ? t('market.bullish').toUpperCase()
+                            : analysisResult.summary.bias === 'bearish'
+                            ? t('market.bearish').toUpperCase()
+                            : t('market.neutral').toUpperCase()}
                         </span>
                       )}
                     </div>
@@ -228,15 +247,34 @@ export default function SymbolPage() {
                   {/* Real-time Price Display */}
                   {realtimeQuote && (
                     <div className="text-right border-l border-tv-border pl-6">
+                      {/* Currency toggle */}
+                      <div className="flex items-center justify-end gap-1 mb-1">
+                        {(['EUR', 'USD'] as const).map((currencyOption) => (
+                          <button
+                            key={currencyOption}
+                            onClick={() => setDisplayCurrency(currencyOption)}
+                            className={cn(
+                              "px-1.5 py-0.5 text-xs rounded transition-colors",
+                              displayCurrency === currencyOption
+                                ? "bg-tv-accent-blue text-white"
+                                : "text-tv-text-muted hover:text-tv-text-primary"
+                            )}
+                          >
+                            {currencyOption === 'EUR'
+                              ? `€ ${t('currency.eur')}`
+                              : `$ ${t('currency.usd')}`}
+                          </button>
+                        ))}
+                      </div>
                       <div className="flex items-center gap-2">
                         <span className="text-2xl font-bold text-tv-text-primary">
-                          {realtimeQuote.currency === 'USD' ? '$' : ''}
-                          {realtimeQuote.currentPrice?.toLocaleString(undefined, { 
-                            minimumFractionDigits: 4, 
-                            maximumFractionDigits: realtimeQuote.currentPrice < 1 ? 8 : 4 
+                          {realtimeQuote.currency === 'EUR' ? '€' : realtimeQuote.currency === 'USD' ? '$' : ''}
+                          {realtimeQuote.currentPrice?.toLocaleString(undefined, {
+                            minimumFractionDigits: 4,
+                            maximumFractionDigits: realtimeQuote.currentPrice < 1 ? 8 : 4
                           })}
                         </span>
-                        {realtimeQuote.currency && realtimeQuote.currency !== 'USD' && (
+                        {realtimeQuote.currency && realtimeQuote.currency !== 'EUR' && realtimeQuote.currency !== 'USD' && (
                           <span className="text-sm text-tv-text-muted">{realtimeQuote.currency}</span>
                         )}
                         {(realtimeQuote.change ?? 0) >= 0 ? (
@@ -264,9 +302,9 @@ export default function SymbolPage() {
                           {(realtimeQuote.changePercent ?? 0).toFixed(2)}%
                         </span>
                         <span className="text-tv-text-muted text-xs">
-                          {realtimeQuote.marketState === 'PRE' && '(Pre)'}
-                          {realtimeQuote.marketState === 'POST' && '(After)'}
-                          {realtimeQuote.marketState === 'CLOSED' && '(Closed)'}
+                          {realtimeQuote.marketState === 'PRE' && t('market.statePre')}
+                          {realtimeQuote.marketState === 'POST' && t('market.statePost')}
+                          {realtimeQuote.marketState === 'CLOSED' && t('market.stateClosed')}
                         </span>
                       </div>
                     </div>
@@ -300,7 +338,16 @@ export default function SymbolPage() {
                     className="btn-secondary flex items-center gap-2"
                   >
                     <RefreshCw className={cn("w-4 h-4", isAnalyzing && "animate-spin")} />
-                    Refresh
+                    {t('common.refresh')}
+                  </button>
+
+                  {/* Research Report Button */}
+                  <button
+                    onClick={() => router.push(`/${symbol}/research`)}
+                    className="btn-secondary flex items-center gap-2"
+                  >
+                    <FileSearch className="w-4 h-4" />
+                    {t('research.title')}
                   </button>
 
                   {/* New Search Button */}
@@ -309,7 +356,7 @@ export default function SymbolPage() {
                     className="btn-primary flex items-center gap-2"
                   >
                     <Search className="w-4 h-4" />
-                    New Search
+                    {t('header.search')}
                   </button>
                 </div>
               </div>
@@ -319,7 +366,7 @@ export default function SymbolPage() {
                 <div className="flex items-center justify-center h-[600px]">
                   <div className="text-center">
                     <RefreshCw className="w-12 h-12 text-tv-accent-blue animate-spin mx-auto mb-4" />
-                    <p className="text-tv-text-secondary">Loading {symbol} data...</p>
+                    <p className="text-tv-text-secondary">{t('common.loadingSymbol', { symbol })}</p>
                   </div>
                 </div>
               )}
@@ -343,7 +390,30 @@ export default function SymbolPage() {
 
                   {/* Analysis Sidebar */}
                   <div className="space-y-4 max-h-[1200px] overflow-y-auto custom-scrollbar">
+                    <QuantForecastPanel />
                     <AnalysisSummary />
+                  </div>
+                </div>
+              )}
+
+              {/* AI Analysis */}
+              {analysisResult && <AIAnalysisPanel symbol={symbol} />}
+
+              {/* News & Fundamentals */}
+              {analysisResult && (
+                <div className="space-y-3">
+                  <h3 className="text-lg font-semibold text-tv-text-primary">
+                    {t('news.title')}
+                  </h3>
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <NewsPanel title="Investing.com" endpoint="/api/investing-news" symbol={symbol} />
+                    <NewsPanel title="MyInvestor" endpoint="/api/myinvestor-news" symbol={symbol} />
+                    <NewsPanel
+                      title="Scalable Capital"
+                      endpoint="/api/scalablecapital-news"
+                      symbol={symbol}
+                    />
+                    <NewsPanel title="TradingView" endpoint="/api/tradingview-news" symbol={symbol} />
                   </div>
                 </div>
               )}

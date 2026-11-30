@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { resolveConversionRate } from '@/lib/exchangeRate';
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const symbol = searchParams.get('symbol');
+  const requestedCurrency = (searchParams.get('currency') || 'EUR').toUpperCase();
 
   if (!symbol) {
     return NextResponse.json({ error: 'Symbol is required' }, { status: 400 });
@@ -59,13 +61,27 @@ export async function GET(request: NextRequest) {
     let changePercent = meta.regularMarketChangePercent;
     if (changePercent === undefined || changePercent === null) changePercent = previousClose > 0 ? ((change / previousClose) * 100) : 0;
 
+    // Convert prices to the requested display currency. Only USD<->EUR is
+    // supported; any other native currency (GBP, JPY, ...) is left as-is.
+    const nativeCurrency = (meta.currency || 'USD').toUpperCase();
+    let outputCurrency = nativeCurrency;
+
+    const conversionRate = await resolveConversionRate(nativeCurrency, requestedCurrency);
+    if (conversionRate !== null && conversionRate !== 1) {
+      currentPrice *= conversionRate;
+      previousClose *= conversionRate;
+      change *= conversionRate;
+      outputCurrency = requestedCurrency;
+      // changePercent is a ratio and is unaffected by currency conversion.
+    }
+
     return NextResponse.json({
       symbol: meta.symbol || symbol,
       currentPrice: roundPrice(currentPrice),
       previousClose: roundPrice(previousClose),
       change: roundPrice(change),
       changePercent: roundPrice(changePercent),
-      currency: meta.currency || 'USD',
+      currency: outputCurrency,
       marketState: meta.marketState || 'REGULAR',
       exchangeName: meta.exchangeName || meta.exchange,
       timestamp: Date.now(),

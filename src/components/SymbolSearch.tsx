@@ -2,6 +2,7 @@
 
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import { Search, TrendingUp, Loader2, X, Star, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -34,6 +35,7 @@ const POPULAR_SYMBOLS = [
 ];
 
 export default function SymbolSearch({ onSelect, isLoading }: SymbolSearchProps) {
+  const t = useTranslations();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
   const [searching, setSearching] = useState(false);
@@ -132,7 +134,11 @@ export default function SymbolSearch({ onSelect, isLoading }: SymbolSearchProps)
   );
 
   const displayResults = query ? results : recentSearches.length > 0 ? recentSearches : POPULAR_SYMBOLS;
-  const sectionTitle = query ? 'Search Results' : recentSearches.length > 0 ? 'Recent Searches' : 'Popular Symbols';
+  const sectionTitle = query
+    ? t('search.resultsTitle')
+    : recentSearches.length > 0
+    ? t('search.recentTitle')
+    : t('search.popularTitle');
 
   return (
     <div className="w-full max-w-2xl mx-auto">
@@ -146,7 +152,7 @@ export default function SymbolSearch({ onSelect, isLoading }: SymbolSearchProps)
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => setShowDropdown(true)}
-            placeholder="Search symbol (e.g., AAPL, BTC-USD, EUR=X)"
+            placeholder={t('search.placeholder')}
             disabled={isLoading}
             className={cn(
               'w-full pl-12 pr-12 py-4 text-lg',
@@ -237,7 +243,7 @@ export default function SymbolSearch({ onSelect, isLoading }: SymbolSearchProps)
                   ))
                 ) : (
                   <div className="px-4 py-8 text-center text-tv-text-muted">
-                    {searching ? 'Searching...' : 'No results found'}
+                    {searching ? t('search.searching') : t('search.noResults')}
                   </div>
                 )}
               </div>
@@ -245,7 +251,7 @@ export default function SymbolSearch({ onSelect, isLoading }: SymbolSearchProps)
               {!query && (
                 <div className="px-4 py-2 border-t border-tv-border bg-tv-bg-tertiary/50">
                   <p className="text-xs text-tv-text-muted">
-                    💡 Tip: Search for stocks (AAPL), crypto (BTC-USD), forex (EUR=X), or ETFs (SPY)
+                    {t('search.tip')}
                   </p>
                 </div>
               )}
@@ -256,7 +262,7 @@ export default function SymbolSearch({ onSelect, isLoading }: SymbolSearchProps)
 
       {/* Quick Access Buttons */}
       <div className="mt-6">
-        <p className="text-sm text-tv-text-muted mb-3 text-center">Quick access:</p>
+        <p className="text-sm text-tv-text-muted mb-3 text-center">{t('search.quickAccess')}</p>
         <div className="flex flex-wrap justify-center gap-2">
           {POPULAR_SYMBOLS.slice(0, 8).map((item) => (
             <button

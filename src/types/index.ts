@@ -75,6 +75,8 @@ export interface AnalysisResult {
   volume?: VolumeData[];
   summary: AnalysisSummary;
   metadata: ChartMetadata;
+  forecast?: import('../lib/forecast/types').ForecastResult;
+  tradingSignal?: import('../lib/risk/tradingSignal').TradingSignal;
 }
 
 export interface AnalysisSummary {

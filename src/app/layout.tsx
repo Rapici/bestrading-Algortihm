@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import './globals.css'
+import IntlProvider from '@/components/IntlProvider'
 
 export const metadata: Metadata = {
   title: 'ChartVision AI - Technical Analysis Trading',
@@ -15,7 +16,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body className="min-h-screen bg-tv-bg-primary">
-        {children}
+        <IntlProvider>{children}</IntlProvider>
       </body>
     </html>
   )

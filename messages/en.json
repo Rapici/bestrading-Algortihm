@@ -1,0 +1,164 @@
+{
+  "header": {
+    "title": "AITrading",
+    "search": "Search"
+  },
+  "hero": {
+    "badge": "Real-Time Technical Analysis",
+    "titlePrefix": "Analyze Any",
+    "titleHighlight": "Market Symbol",
+    "subtitle": "Search for any stock, cryptocurrency, forex pair, or ETF and get instant technical analysis with support/resistance levels, indicators, patterns, and AI-powered trading signals."
+  },
+  "search": {
+    "placeholder": "Search symbol (e.g., AAPL, BTC-USD, EUR=X)",
+    "quickAccess": "Quick access:",
+    "resultsTitle": "Search Results",
+    "recentTitle": "Recent Searches",
+    "popularTitle": "Popular Symbols",
+    "searching": "Searching...",
+    "noResults": "No results found",
+    "tip": "💡 Tip: Search for stocks (AAPL), crypto (BTC-USD), forex (EUR=X), or ETFs (SPY)"
+  },
+  "market": {
+    "bias": "Market Bias",
+    "bullish": "Bullish",
+    "bearish": "Bearish",
+    "neutral": "Neutral",
+    "analyzing": "Analyzing",
+    "statePre": "(Pre)",
+    "statePost": "(After)",
+    "stateClosed": "(Closed)"
+  },
+  "price": {
+    "levels": "Key Price Levels",
+    "resistance": "Resistance",
+    "support": "Support",
+    "major": "Major",
+    "immediate": "Immediate",
+    "allLevels": "All Detected Levels ({count})"
+  },
+  "indicators": {
+    "title": "Indicators",
+    "showAll": "Show All",
+    "showLess": "Show Less",
+    "priceLevels": "Price Levels",
+    "movingAverages": "Moving Averages",
+    "patternsOverlays": "Patterns & Overlays",
+    "oscillators": "Oscillators",
+    "supportResistance": "Support & Resistance",
+    "trendLines": "Trend Lines",
+    "chartPatterns": "Chart Patterns",
+    "volume": "Volume"
+  },
+  "signals": {
+    "title": "Trading Signals",
+    "weak": "weak",
+    "moderate": "moderate",
+    "strong": "strong"
+  },
+  "patterns": {
+    "title": "Detected Patterns",
+    "confidence": "{value}% conf."
+  },
+  "analysis": {
+    "confidence": "Confidence: {value}%",
+    "recommendation": "Analysis Recommendation",
+    "analyzedAt": "Analyzed at: {date}",
+    "candles": "{count} candles"
+  },
+  "news": {
+    "title": "News & Fundamentals",
+    "loading": "Loading...",
+    "notConfigured": "Source not configured on the server",
+    "error": "Error loading data.",
+    "noData": "No data available."
+  },
+  "ai": {
+    "title": "AI Analysis",
+    "analyze": "Analyze with AI",
+    "retry": "Re-analyze",
+    "analyzing": "Analyzing {symbol}...",
+    "providerNotConfigured": "Provider not configured on the server.",
+    "unknownError": "Unknown error analyzing the symbol.",
+    "networkError": "Network error analyzing the symbol."
+  },
+  "currency": {
+    "eur": "EUR",
+    "usd": "USD"
+  },
+  "common": {
+    "more": "+{count} more",
+    "refresh": "Refresh",
+    "invalidSymbol": "Invalid symbol",
+    "loadingSymbol": "Loading {symbol} data..."
+  },
+  "indicatorHelp": {
+    "supportResistance": "Price levels where the asset has historically struggled to break above (resistance) or fall below (support).",
+    "trendLines": "Lines drawn across relevant lows or highs to visualize the direction of the trend.",
+    "ema20": "20-period exponential moving average. Weighs recent prices more; useful for short-term trend.",
+    "ema50": "50-period exponential moving average. Shows the medium-term trend.",
+    "sma200": "200-period simple moving average. Classic long-term trend reference.",
+    "chartPatterns": "Recurring chart formations (triangles, channels, breakouts...) that may anticipate price moves.",
+    "volume": "Number of shares/contracts traded per period. Confirms (or contradicts) the strength of a price move.",
+    "rsi": "Relative Strength Index (0-100). Above 70 signals overbought; below 30, oversold.",
+    "macd": "Moving Average Convergence/Divergence. Measures momentum by comparing two exponential averages."
+  },
+  "chart": {
+    "dateFrom": "Start date",
+    "dateTo": "End date",
+    "applyRange": "Apply range"
+  },
+  "forecast": {
+    "title": "Quant Forecast",
+    "probabilityOfGain": "Probability of Gain",
+    "range80": "80% Range",
+    "var": "VaR (95%)",
+    "expectedShortfall": "Expected Shortfall",
+    "horizon": "Horizon: {count} periods",
+    "notAvailable": "Forecast not available for this symbol.",
+    "disclaimer": "GARCH(1,1)-t + regime HMM + Filtered Historical Simulation ({count} paths). Not investment advice.",
+    "regime": "Current Regime",
+    "regimeLowVol": "Low Volatility",
+    "regimeHighVol": "High Volatility",
+    "regimeProbability": "High-vol probability: {value}%",
+    "varByRegime": "VaR by Regime",
+    "tailIndex": "Tail Index (EVT)",
+    "pathCount": "{count} simulated paths"
+  },
+  "trading": {
+    "buy": "BUY",
+    "sell": "SELL",
+    "hold": "HOLD",
+    "positionSize": "Position Size",
+    "stopLoss": "Stop-Loss",
+    "takeProfit": "Take-Profit",
+    "riskReward": "Risk/Reward Ratio",
+    "noPosition": "No clear entry; waiting for confirmation is recommended.",
+    "method": "Method: Half-Kelly",
+    "winProbability": "Win Probability",
+    "payoffRatio": "Win/Loss Ratio",
+    "reductionConsecutiveLosses": "⚠ Reduced for 3+ consecutive losses",
+    "reductionDrawdown": "⚠ Reduced for drawdown >5%",
+    "stopEngine": "Stop Engine",
+    "stopAtr": "ATR",
+    "stopTrailing": "Trailing (EMA20)",
+    "stopStructure": "Structure",
+    "stopTime": "Time stop: {count} periods"
+  },
+  "research": {
+    "title": "Research Report",
+    "subtitle": "Backtest strategy summary for {symbol}",
+    "equityCurve": "Equity Curve",
+    "drawdown": "Drawdown",
+    "maxDrawdown": "Max Drawdown",
+    "sharpeRatio": "Sharpe Ratio",
+    "weaknesses": "Model Weaknesses",
+    "backToSymbol": "Back to symbol",
+    "loading": "Computing report...",
+    "weaknessTransactionCosts": "Does not account for fees or slippage on execution.",
+    "weaknessGaussianTail": "Assumes normally distributed returns; underestimates extreme events.",
+    "weaknessLimitedHistory": "Backtested over a limited history; may not represent every market regime.",
+    "weaknessSimplifiedStrategy": "The strategy (EMA 20 vs EMA 50) is simplified and illustrative only.",
+    "weaknessNoRegimeChange": "Does not adapt to volatility regime shifts or macroeconomic news."
+  }
+}

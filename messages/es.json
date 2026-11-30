@@ -1,0 +1,164 @@
+{
+  "header": {
+    "title": "AITrading",
+    "search": "Buscar"
+  },
+  "hero": {
+    "badge": "Análisis Técnico en Tiempo Real",
+    "titlePrefix": "Analiza Cualquier",
+    "titleHighlight": "Símbolo de Mercado",
+    "subtitle": "Busca cualquier acción, criptomoneda, par de divisas o ETF y obtén análisis técnico instantáneo con niveles de soporte/resistencia, indicadores, patrones y señales de trading potenciadas por IA."
+  },
+  "search": {
+    "placeholder": "Busca un símbolo (p. ej. AAPL, BTC-USD, EUR=X)",
+    "quickAccess": "Acceso rápido:",
+    "resultsTitle": "Resultados de Búsqueda",
+    "recentTitle": "Búsquedas Recientes",
+    "popularTitle": "Símbolos Populares",
+    "searching": "Buscando...",
+    "noResults": "No se encontraron resultados",
+    "tip": "💡 Consejo: Busca acciones (AAPL), criptomonedas (BTC-USD), divisas (EUR=X) o ETFs (SPY)"
+  },
+  "market": {
+    "bias": "Sesgo de Mercado",
+    "bullish": "Alcista",
+    "bearish": "Bajista",
+    "neutral": "Neutral",
+    "analyzing": "Analizando",
+    "statePre": "(Pre-mercado)",
+    "statePost": "(Post-mercado)",
+    "stateClosed": "(Cerrado)"
+  },
+  "price": {
+    "levels": "Niveles de Precio Clave",
+    "resistance": "Resistencia",
+    "support": "Soporte",
+    "major": "Mayor",
+    "immediate": "Inmediato",
+    "allLevels": "Todos los Niveles Detectados ({count})"
+  },
+  "indicators": {
+    "title": "Indicadores",
+    "showAll": "Mostrar Todos",
+    "showLess": "Mostrar Menos",
+    "priceLevels": "Niveles de Precio",
+    "movingAverages": "Medias Móviles",
+    "patternsOverlays": "Patrones y Superposiciones",
+    "oscillators": "Osciladores",
+    "supportResistance": "Soporte y Resistencia",
+    "trendLines": "Líneas de Tendencia",
+    "chartPatterns": "Patrones de Gráfico",
+    "volume": "Volumen"
+  },
+  "signals": {
+    "title": "Señales de Trading",
+    "weak": "débil",
+    "moderate": "moderado",
+    "strong": "fuerte"
+  },
+  "patterns": {
+    "title": "Patrones Detectados",
+    "confidence": "{value}% conf."
+  },
+  "analysis": {
+    "confidence": "Confianza: {value}%",
+    "recommendation": "Recomendación del Análisis",
+    "analyzedAt": "Analizado el: {date}",
+    "candles": "{count} velas"
+  },
+  "news": {
+    "title": "Noticias y datos fundamentales",
+    "loading": "Cargando...",
+    "notConfigured": "Fuente no configurada en el servidor",
+    "error": "Error al cargar los datos.",
+    "noData": "Sin datos disponibles."
+  },
+  "ai": {
+    "title": "Análisis con IA",
+    "analyze": "Analizar con IA",
+    "retry": "Volver a analizar",
+    "analyzing": "Analizando {symbol}...",
+    "providerNotConfigured": "Proveedor no configurado en el servidor.",
+    "unknownError": "Error desconocido al analizar el símbolo.",
+    "networkError": "Error de red al analizar el símbolo."
+  },
+  "currency": {
+    "eur": "EUR",
+    "usd": "USD"
+  },
+  "common": {
+    "more": "+{count} más",
+    "refresh": "Actualizar",
+    "invalidSymbol": "Símbolo no válido",
+    "loadingSymbol": "Cargando datos de {symbol}..."
+  },
+  "indicatorHelp": {
+    "supportResistance": "Niveles de precio donde el activo ha mostrado históricamente dificultad para superar (resistencia) o caer por debajo (soporte).",
+    "trendLines": "Líneas trazadas sobre mínimos o máximos relevantes para visualizar la dirección de la tendencia.",
+    "ema20": "Media móvil exponencial de 20 periodos. Da más peso a los precios recientes; útil para la tendencia a corto plazo.",
+    "ema50": "Media móvil exponencial de 50 periodos. Muestra la tendencia a medio plazo.",
+    "sma200": "Media móvil simple de 200 periodos. Referencia clásica de tendencia a largo plazo.",
+    "chartPatterns": "Formaciones gráficas recurrentes (triángulos, canales, rupturas...) que pueden anticipar movimientos de precio.",
+    "volume": "Número de títulos negociados en cada periodo. Confirma (o contradice) la fuerza de un movimiento de precio.",
+    "rsi": "Índice de Fuerza Relativa (0-100). Por encima de 70 indica sobrecompra; por debajo de 30, sobreventa.",
+    "macd": "Convergencia/Divergencia de Medias Móviles. Mide el impulso comparando dos medias exponenciales."
+  },
+  "chart": {
+    "dateFrom": "Fecha inicio",
+    "dateTo": "Fecha fin",
+    "applyRange": "Aplicar rango"
+  },
+  "forecast": {
+    "title": "Quant Forecast",
+    "probabilityOfGain": "Probabilidad de Ganancia",
+    "range80": "Rango del 80%",
+    "var": "VaR (95%)",
+    "expectedShortfall": "Expected Shortfall",
+    "horizon": "Horizonte: {count} periodos",
+    "notAvailable": "Previsión no disponible para este símbolo.",
+    "disclaimer": "GARCH(1,1)-t + HMM de regímenes + Filtered Historical Simulation ({count} caminos). No es consejo de inversión.",
+    "regime": "Régimen Actual",
+    "regimeLowVol": "Baja Volatilidad",
+    "regimeHighVol": "Alta Volatilidad",
+    "regimeProbability": "Prob. de alta volatilidad: {value}%",
+    "varByRegime": "VaR por Régimen",
+    "tailIndex": "Índice de Cola (EVT)",
+    "pathCount": "{count} caminos simulados"
+  },
+  "trading": {
+    "buy": "COMPRA",
+    "sell": "VENTA",
+    "hold": "MANTENER",
+    "positionSize": "Tamaño de Posición",
+    "stopLoss": "Stop-Loss",
+    "takeProfit": "Take-Profit",
+    "riskReward": "Ratio Riesgo/Beneficio",
+    "noPosition": "Sin entrada clara; se recomienda esperar confirmación.",
+    "method": "Método: Half-Kelly",
+    "winProbability": "Prob. de Acierto",
+    "payoffRatio": "Ratio Ganancia/Pérdida",
+    "reductionConsecutiveLosses": "⚠ Reducida por 3+ pérdidas consecutivas",
+    "reductionDrawdown": "⚠ Reducida por drawdown >5%",
+    "stopEngine": "Motor de Stops",
+    "stopAtr": "ATR",
+    "stopTrailing": "Trailing (EMA20)",
+    "stopStructure": "Estructura",
+    "stopTime": "Stop temporal: {count} periodos"
+  },
+  "research": {
+    "title": "Research Report",
+    "subtitle": "Resumen de la estrategia de backtest para {symbol}",
+    "equityCurve": "Curva de Equity",
+    "drawdown": "Drawdown",
+    "maxDrawdown": "Drawdown Máximo",
+    "sharpeRatio": "Ratio de Sharpe",
+    "weaknesses": "Debilidades del Modelo",
+    "backToSymbol": "Volver al símbolo",
+    "loading": "Calculando el informe...",
+    "weaknessTransactionCosts": "No tiene en cuenta comisiones ni slippage en la ejecución.",
+    "weaknessGaussianTail": "Asume retornos con distribución normal; infravalora eventos extremos.",
+    "weaknessLimitedHistory": "Backtest sobre un histórico limitado; puede no representar todos los regímenes de mercado.",
+    "weaknessSimplifiedStrategy": "La estrategia (EMA 20 vs EMA 50) es simplificada y solo ilustrativa.",
+    "weaknessNoRegimeChange": "No se adapta a cambios de régimen de volatilidad ni a noticias macroeconómicas."
+  }
+}

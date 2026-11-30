@@ -2,26 +2,26 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import { useAppStore } from '@/store/useAppStore';
 import {
   TrendingUp,
   TrendingDown,
   Minus,
-  AlertTriangle,
-  CheckCircle,
-  XCircle,
   Target,
   Shield,
   Zap,
 } from 'lucide-react';
-import { cn, formatPrice, getBiasColor, getStrengthBadge, getSignalColor } from '@/lib/utils';
+import { cn, formatPrice } from '@/lib/utils';
+import { translateMarketText } from '@/lib/translateMarketText';
 
 export default function AnalysisSummary() {
-  const { analysisResult } = useAppStore();
+  const t = useTranslations();
+  const { analysisResult, language } = useAppStore();
 
   if (!analysisResult) return null;
 
-  const { summary, metadata, priceLevels, patterns } = analysisResult;
+  const { summary, metadata, priceLevels, patterns, tradingSignal } = analysisResult;
 
   const BiasIcon = {
     bullish: TrendingUp,
@@ -29,17 +29,34 @@ export default function AnalysisSummary() {
     neutral: Minus,
   }[summary.bias];
 
+  const biasLabel = {
+    bullish: t('market.bullish'),
+    bearish: t('market.bearish'),
+    neutral: t('market.neutral'),
+  }[summary.bias];
+
+  const bullishBearishLabel = {
+    bullish: t('market.bullish'),
+    bearish: t('market.bearish'),
+    neutral: t('market.neutral'),
+  };
+
+  const actionLabel = {
+    BUY: t('trading.buy'),
+    SELL: t('trading.sell'),
+    HOLD: t('trading.hold'),
+  };
+
+  const actionColors = {
+    BUY: 'bg-tv-accent-green/10 border-tv-accent-green/30 text-tv-accent-green',
+    SELL: 'bg-tv-accent-red/10 border-tv-accent-red/30 text-tv-accent-red',
+    HOLD: 'bg-tv-text-secondary/10 border-tv-text-secondary/30 text-tv-text-secondary',
+  };
+
   const biasColors = {
     bullish: 'bg-tv-accent-green/10 border-tv-accent-green/30 text-tv-accent-green',
     bearish: 'bg-tv-accent-red/10 border-tv-accent-red/30 text-tv-accent-red',
     neutral: 'bg-tv-text-secondary/10 border-tv-text-secondary/30 text-tv-text-secondary',
-  };
-
-  const signalIcons = {
-    buy: CheckCircle,
-    sell: XCircle,
-    hold: Minus,
-    warning: AlertTriangle,
   };
 
   return (
@@ -51,7 +68,7 @@ export default function AnalysisSummary() {
       {/* Bias Card */}
       <div className="panel">
         <div className="panel-header">
-          <h3 className="text-sm font-semibold text-tv-text-primary">Market Bias</h3>
+          <h3 className="text-sm font-semibold text-tv-text-primary">{t('market.bias')}</h3>
           <span className="text-xs text-tv-text-muted">{metadata.symbol}</span>
         </div>
         <div className="panel-body">
@@ -63,9 +80,9 @@ export default function AnalysisSummary() {
           >
             <BiasIcon className="w-10 h-10" />
             <div className="flex-1">
-              <h4 className="text-2xl font-bold capitalize">{summary.bias}</h4>
+              <h4 className="text-2xl font-bold capitalize">{biasLabel}</h4>
               <p className="text-sm opacity-80">
-                Confidence: {summary.confidence}%
+                {t('analysis.confidence', { value: summary.confidence })}
               </p>
             </div>
             <div className="text-right">
@@ -74,7 +91,7 @@ export default function AnalysisSummary() {
           </div>
 
           <p className="mt-4 text-sm text-tv-text-secondary leading-relaxed">
-            {summary.shortTermOutlook}
+            {translateMarketText(summary.shortTermOutlook, language)}
           </p>
         </div>
       </div>
@@ -84,24 +101,24 @@ export default function AnalysisSummary() {
         <div className="panel-header">
           <h3 className="text-sm font-semibold text-tv-text-primary flex items-center gap-2">
             <Target className="w-4 h-4" />
-            Key Price Levels
+            {t('price.levels')}
           </h3>
         </div>
         <div className="panel-body">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-3">
               <h4 className="text-xs font-medium text-tv-accent-red uppercase tracking-wider">
-                Resistance
+                {t('price.resistance')}
               </h4>
               <div className="space-y-2">
                 <div className="flex items-center justify-between p-2 rounded bg-tv-accent-red/5 border border-tv-accent-red/20">
-                  <span className="text-xs text-tv-text-muted">Major</span>
+                  <span className="text-xs text-tv-text-muted">{t('price.major')}</span>
                   <span className="font-mono text-sm text-tv-accent-red">
                     ${formatPrice(summary.keyLevels.majorResistance)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between p-2 rounded bg-tv-accent-red/5 border border-tv-accent-red/20">
-                  <span className="text-xs text-tv-text-muted">Immediate</span>
+                  <span className="text-xs text-tv-text-muted">{t('price.immediate')}</span>
                   <span className="font-mono text-sm text-tv-accent-red">
                     ${formatPrice(summary.keyLevels.immediateResistance)}
                   </span>
@@ -111,17 +128,17 @@ export default function AnalysisSummary() {
 
             <div className="space-y-3">
               <h4 className="text-xs font-medium text-tv-accent-green uppercase tracking-wider">
-                Support
+                {t('price.support')}
               </h4>
               <div className="space-y-2">
                 <div className="flex items-center justify-between p-2 rounded bg-tv-accent-green/5 border border-tv-accent-green/20">
-                  <span className="text-xs text-tv-text-muted">Immediate</span>
+                  <span className="text-xs text-tv-text-muted">{t('price.immediate')}</span>
                   <span className="font-mono text-sm text-tv-accent-green">
                     ${formatPrice(summary.keyLevels.immediateSupport)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between p-2 rounded bg-tv-accent-green/5 border border-tv-accent-green/20">
-                  <span className="text-xs text-tv-text-muted">Major</span>
+                  <span className="text-xs text-tv-text-muted">{t('price.major')}</span>
                   <span className="font-mono text-sm text-tv-accent-green">
                     ${formatPrice(summary.keyLevels.majorSupport)}
                   </span>
@@ -133,7 +150,7 @@ export default function AnalysisSummary() {
           {/* All detected levels */}
           <div className="mt-4 pt-4 border-t border-tv-border">
             <h4 className="text-xs font-medium text-tv-text-muted mb-3">
-              All Detected Levels ({priceLevels.length})
+              {t('price.allLevels', { count: priceLevels.length })}
             </h4>
             <div className="flex flex-wrap gap-2">
               {priceLevels.slice(0, 8).map((level, idx) => (
@@ -151,7 +168,7 @@ export default function AnalysisSummary() {
               ))}
               {priceLevels.length > 8 && (
                 <span className="px-2 py-1 text-xs text-tv-text-muted">
-                  +{priceLevels.length - 8} more
+                  {t('common.more', { count: priceLevels.length - 8 })}
                 </span>
               )}
             </div>
@@ -164,39 +181,99 @@ export default function AnalysisSummary() {
         <div className="panel-header">
           <h3 className="text-sm font-semibold text-tv-text-primary flex items-center gap-2">
             <Zap className="w-4 h-4" />
-            Trading Signals
+            {t('signals.title')}
           </h3>
         </div>
         <div className="panel-body space-y-3">
-          {summary.signals.map((signal, idx) => {
-            const SignalIcon = signalIcons[signal.type];
-            return (
+          {!tradingSignal ? (
+            <p className="text-sm text-tv-text-muted">{t('forecast.notAvailable')}</p>
+          ) : (
+            <>
               <div
-                key={idx}
-                className="flex items-start gap-3 p-3 rounded-lg bg-tv-bg-tertiary/50"
+                className={cn(
+                  'flex items-center justify-between p-3 rounded-lg border',
+                  actionColors[tradingSignal.action]
+                )}
               >
-                <SignalIcon
-                  className={cn('w-5 h-5 mt-0.5', getSignalColor(signal.type))}
-                />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-sm font-medium text-tv-text-primary">
-                      {signal.indicator}
-                    </span>
-                    <span
-                      className={cn(
-                        'badge text-[10px]',
-                        getStrengthBadge(signal.strength)
-                      )}
-                    >
-                      {signal.strength}
+                <span className="text-lg font-bold">{actionLabel[tradingSignal.action]}</span>
+                <span className="text-xs opacity-80">
+                  {t('analysis.confidence', { value: tradingSignal.confidence })}
+                </span>
+              </div>
+
+              {tradingSignal.action === 'HOLD' ? (
+                <p className="text-sm text-tv-text-secondary">{t('trading.noPosition')}</p>
+              ) : (
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="p-2 rounded bg-tv-bg-tertiary/50">
+                    <p className="text-xs text-tv-text-muted">{t('trading.positionSize')}</p>
+                    <p className="text-sm font-mono text-tv-text-primary">
+                      {tradingSignal.positionSizePercent.toFixed(1)}%
+                    </p>
+                  </div>
+                  <div className="p-2 rounded bg-tv-bg-tertiary/50">
+                    <p className="text-xs text-tv-text-muted">{t('trading.riskReward')}</p>
+                    <p className="text-sm font-mono text-tv-text-primary">
+                      1:{tradingSignal.riskRewardRatio}
+                    </p>
+                  </div>
+                  <div className="p-2 rounded bg-tv-accent-red/5 border border-tv-accent-red/20">
+                    <p className="text-xs text-tv-text-muted">{t('trading.stopLoss')}</p>
+                    <p className="font-mono text-sm text-tv-accent-red">
+                      ${formatPrice(tradingSignal.stopLoss ?? 0)}
+                    </p>
+                  </div>
+                  <div className="p-2 rounded bg-tv-accent-green/5 border border-tv-accent-green/20">
+                    <p className="text-xs text-tv-text-muted">{t('trading.takeProfit')}</p>
+                    <p className="font-mono text-sm text-tv-accent-green">
+                      ${formatPrice(tradingSignal.takeProfit ?? 0)}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {tradingSignal.action !== 'HOLD' && (
+                <div className="pt-3 border-t border-tv-border space-y-2 text-xs">
+                  <div className="flex items-center justify-between text-tv-text-muted">
+                    <span>{t('trading.method')}</span>
+                    <span>
+                      {t('trading.winProbability')} {tradingSignal.positionSizing.winProbability.toFixed(0)}% ·{' '}
+                      {t('trading.payoffRatio')} {tradingSignal.positionSizing.payoffRatio.toFixed(2)}
                     </span>
                   </div>
-                  <p className="text-sm text-tv-text-secondary">{signal.message}</p>
+                  {tradingSignal.positionSizing.reductionApplied && (
+                    <p className="text-tv-accent-orange">
+                      {tradingSignal.positionSizing.reductionReason === 'consecutive-losses'
+                        ? t('trading.reductionConsecutiveLosses')
+                        : t('trading.reductionDrawdown')}
+                    </p>
+                  )}
+
+                  <p className="text-tv-text-muted">{t('trading.stopEngine')}:</p>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-tv-text-secondary">
+                    {tradingSignal.stopEngine.atrStop !== null && (
+                      <span>
+                        {t('trading.stopAtr')}: ${formatPrice(tradingSignal.stopEngine.atrStop)}
+                      </span>
+                    )}
+                    {tradingSignal.stopEngine.trailingStop !== null && (
+                      <span>
+                        {t('trading.stopTrailing')}: ${formatPrice(tradingSignal.stopEngine.trailingStop)}
+                      </span>
+                    )}
+                    {tradingSignal.stopEngine.structureStop !== null && (
+                      <span>
+                        {t('trading.stopStructure')}: ${formatPrice(tradingSignal.stopEngine.structureStop)}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-tv-text-muted">
+                    {t('trading.stopTime', { count: tradingSignal.stopEngine.timeStopPeriods })}
+                  </p>
                 </div>
-              </div>
-            );
-          })}
+              )}
+            </>
+          )}
         </div>
       </div>
 
@@ -206,7 +283,7 @@ export default function AnalysisSummary() {
           <div className="panel-header">
             <h3 className="text-sm font-semibold text-tv-text-primary flex items-center gap-2">
               <Shield className="w-4 h-4" />
-              Detected Patterns
+              {t('patterns.title')}
             </h3>
           </div>
           <div className="panel-body space-y-3">
@@ -230,15 +307,15 @@ export default function AnalysisSummary() {
                           : 'badge-neutral'
                       )}
                     >
-                      {pattern.bullishBearish}
+                      {bullishBearishLabel[pattern.bullishBearish]}
                     </span>
                     <span className="text-xs text-tv-text-muted">
-                      {pattern.confidence}% conf.
+                      {t('patterns.confidence', { value: pattern.confidence })}
                     </span>
                   </div>
                 </div>
                 <p className="text-xs text-tv-text-secondary">
-                  {pattern.description}
+                  {translateMarketText(pattern.description, language)}
                 </p>
               </div>
             ))}
@@ -250,16 +327,16 @@ export default function AnalysisSummary() {
       <div className="panel">
         <div className="panel-header">
           <h3 className="text-sm font-semibold text-tv-text-primary">
-            Analysis Recommendation
+            {t('analysis.recommendation')}
           </h3>
         </div>
         <div className="panel-body">
           <p className="text-sm text-tv-text-secondary leading-relaxed">
-            {summary.recommendation}
+            {translateMarketText(summary.recommendation, language)}
           </p>
           <div className="mt-4 pt-4 border-t border-tv-border flex items-center justify-between text-xs text-tv-text-muted">
-            <span>Analyzed at: {new Date(metadata.analyzedAt).toLocaleString()}</span>
-            <span>{metadata.candleCount} candles</span>
+            <span>{t('analysis.analyzedAt', { date: new Date(metadata.analyzedAt).toLocaleString() })}</span>
+            <span>{t('analysis.candles', { count: metadata.candleCount })}</span>
           </div>
         </div>
       </div>

@@ -1,12 +1,14 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import { useAppStore } from '@/store/useAppStore';
 import SymbolSearch from '@/components/SymbolSearch';
 import AnalysisSummary from '@/components/AnalysisSummary';
 import IndicatorPanel from '@/components/IndicatorPanel';
+import QuantForecastPanel from '@/components/QuantForecastPanel';
 import { Header, Footer } from '@/components/Layout';
 import {
   BarChart3,
@@ -43,7 +45,15 @@ const TIMEFRAMES = [
 ];
 
 export default function Home() {
-  const { analysisResult, setAnalysisResult, setIsAnalyzing, isAnalyzing } = useAppStore();
+  const t = useTranslations();
+  const {
+    analysisResult,
+    setAnalysisResult,
+    setIsAnalyzing,
+    isAnalyzing,
+    displayCurrency,
+    setDisplayCurrency,
+  } = useAppStore();
   const [selectedTimeframe, setSelectedTimeframe] = useState('1d');
   const [currentSymbol, setCurrentSymbol] = useState('');
   const [currentName, setCurrentName] = useState('');
@@ -56,13 +66,13 @@ export default function Home() {
     
     try {
       const response = await fetch(
-        `/api/market?symbol=${encodeURIComponent(symbol)}&interval=${timeframe}`
+        `/api/market?symbol=${encodeURIComponent(symbol)}&interval=${timeframe}&currency=${displayCurrency}`
       );
-      
+
       if (!response.ok) {
         throw new Error('Failed to fetch market data');
       }
-      
+
       const data = await response.json();
       setAnalysisResult(data);
     } catch (error) {
@@ -70,7 +80,15 @@ export default function Home() {
     } finally {
       setIsAnalyzing(false);
     }
-  }, [setAnalysisResult, setIsAnalyzing]);
+  }, [setAnalysisResult, setIsAnalyzing, displayCurrency]);
+
+  // Re-fetch with the new currency when the user toggles EUR/USD
+  useEffect(() => {
+    if (currentSymbol) {
+      fetchAnalysis(currentSymbol, currentName, selectedTimeframe);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [displayCurrency]);
 
   // Handle symbol selection - navigate to symbol page
   const handleSymbolSelect = useCallback((symbol: string, name: string) => {
@@ -133,7 +151,7 @@ export default function Home() {
                       className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-tv-accent-blue/10 border border-tv-accent-blue/30 text-tv-accent-blue text-sm mb-6"
                     >
                       <TrendingUp className="w-4 h-4" />
-                      Real-Time Technical Analysis
+                      {t('hero.badge')}
                     </motion.div>
 
                     <motion.h1
@@ -142,9 +160,9 @@ export default function Home() {
                       transition={{ delay: 0.2 }}
                       className="text-4xl md:text-5xl lg:text-6xl font-bold text-tv-text-primary mb-6"
                     >
-                      Analyze Any{' '}
+                      {t('hero.titlePrefix')}{' '}
                       <span className="text-transparent bg-clip-text bg-gradient-to-r from-tv-accent-blue to-tv-accent-purple">
-                        Market Symbol
+                        {t('hero.titleHighlight')}
                       </span>
                     </motion.h1>
 
@@ -154,9 +172,7 @@ export default function Home() {
                       transition={{ delay: 0.3 }}
                       className="text-lg text-tv-text-secondary max-w-2xl mx-auto"
                     >
-                      Search for any stock, cryptocurrency, forex pair, or ETF and get instant
-                      technical analysis with support/resistance levels, indicators, patterns,
-                      and AI-powered trading signals.
+                      {t('hero.subtitle')}
                     </motion.p>
                   </div>
 
@@ -194,7 +210,13 @@ export default function Home() {
                             analysisResult.summary?.bias === 'bearish' && "bg-tv-negative/20 text-tv-negative",
                             analysisResult.summary?.bias === 'neutral' && "bg-tv-text-muted/20 text-tv-text-muted"
                           )}>
-                            {analysisResult.summary?.bias?.toUpperCase() || 'ANALYZING'}
+                            {analysisResult.summary?.bias === 'bullish'
+                              ? t('market.bullish').toUpperCase()
+                              : analysisResult.summary?.bias === 'bearish'
+                              ? t('market.bearish').toUpperCase()
+                              : analysisResult.summary?.bias === 'neutral'
+                              ? t('market.neutral').toUpperCase()
+                              : t('market.analyzing').toUpperCase()}
                           </span>
                         </div>
                         <p className="text-tv-text-secondary">
@@ -204,10 +226,29 @@ export default function Home() {
                       
                       {/* Real-time Price Display */}
                       <div className="text-right border-l border-tv-border pl-6">
+                        {/* Currency toggle */}
+                        <div className="flex items-center justify-end gap-1 mb-1">
+                          {(['EUR', 'USD'] as const).map((currencyOption) => (
+                            <button
+                              key={currencyOption}
+                              onClick={() => setDisplayCurrency(currencyOption)}
+                              className={cn(
+                                "px-1.5 py-0.5 text-xs rounded transition-colors",
+                                displayCurrency === currencyOption
+                                  ? "bg-tv-accent-blue text-white"
+                                  : "text-tv-text-muted hover:text-tv-text-primary"
+                              )}
+                            >
+                              {currencyOption === 'EUR'
+                                ? `€ ${t('currency.eur')}`
+                                : `$ ${t('currency.usd')}`}
+                            </button>
+                          ))}
+                        </div>
                         <div className="text-2xl font-bold text-tv-text-primary">
-                          {analysisResult.metadata.currency === 'USD' ? '$' : ''}
+                          {analysisResult.metadata.currency === 'EUR' ? '€' : analysisResult.metadata.currency === 'USD' ? '$' : ''}
                           {analysisResult.metadata.currentPrice?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: analysisResult.metadata.currentPrice < 1 ? 6 : 2 })}
-                          {analysisResult.metadata.currency && analysisResult.metadata.currency !== 'USD' && (
+                          {analysisResult.metadata.currency && analysisResult.metadata.currency !== 'EUR' && analysisResult.metadata.currency !== 'USD' && (
                             <span className="text-sm text-tv-text-muted ml-1">{analysisResult.metadata.currency}</span>
                           )}
                         </div>
@@ -257,7 +298,7 @@ export default function Home() {
                         className="btn-secondary flex items-center gap-2"
                       >
                         <RefreshCw className={cn("w-4 h-4", isAnalyzing && "animate-spin")} />
-                        Refresh
+                        {t('common.refresh')}
                       </button>
 
                       {/* New Search Button */}
@@ -266,7 +307,7 @@ export default function Home() {
                         className="btn-primary flex items-center gap-2"
                       >
                         <Search className="w-4 h-4" />
-                        New Search
+                        {t('header.search')}
                       </button>
                     </div>
                   </div>
@@ -289,6 +330,7 @@ export default function Home() {
 
                     {/* Analysis Sidebar */}
                     <div className="space-y-4 max-h-[1200px] overflow-y-auto custom-scrollbar">
+                      <QuantForecastPanel />
                       <AnalysisSummary />
                     </div>
                   </div>

@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { AnalysisResult, CandleData, PriceLevel, MovingAverage, Pattern, Signal } from '@/types';
+import { resolveConversionRate } from '@/lib/exchangeRate';
+import { sanitizeTimeSeries } from '@/lib/sanitizeTimeSeries';
+import { activeForecastModel } from '@/lib/forecast/registry';
+import { deriveTradingSignal } from '@/lib/risk/tradingSignal';
 
 // Fetch real market data from Yahoo Finance
 export async function GET(request: NextRequest) {
@@ -7,6 +11,7 @@ export async function GET(request: NextRequest) {
   const symbol = searchParams.get('symbol');
   const interval = searchParams.get('interval') || '1h'; // 1m, 5m, 15m, 1h, 1d
   const range = searchParams.get('range') || '1mo'; // 1d, 5d, 1mo, 3mo, 6mo, 1y
+  const requestedCurrency = (searchParams.get('currency') || 'EUR').toUpperCase();
 
   if (!symbol) {
     return NextResponse.json({ error: 'Symbol is required' }, { status: 400 });
@@ -62,8 +67,13 @@ export async function GET(request: NextRequest) {
       throw new Error('No data available for this symbol');
     }
 
+    // Yahoo occasionally returns duplicate/out-of-order timestamps (e.g.
+    // around DST changes or pre/post-market overlaps); lightweight-charts
+    // throws at render time if candles aren't strictly ascending/unique.
+    const sanitizedCandles = sanitizeTimeSeries(candles);
+
     // Calculate technical analysis
-    const analysis = calculateTechnicalAnalysis(candles, symbol, meta, interval);
+    const analysis = await calculateTechnicalAnalysis(sanitizedCandles, symbol, meta, interval, requestedCurrency);
 
     return NextResponse.json(analysis);
   } catch (error: any) {
@@ -111,12 +121,13 @@ function roundPrice(price: number): number {
   return Math.round(price * 100000) / 100000;
 }
 
-function calculateTechnicalAnalysis(
+async function calculateTechnicalAnalysis(
   candles: CandleData[],
   symbol: string,
   meta: any,
-  interval: string
-): AnalysisResult {
+  interval: string,
+  requestedCurrency: string
+): Promise<AnalysisResult> {
   const closes = candles.map((c) => c.close);
   const highs = candles.map((c) => c.high);
   const lows = candles.map((c) => c.low);
@@ -154,6 +165,37 @@ function calculateTechnicalAnalysis(
   const minPrice = Math.min(...lows);
   const maxPrice = Math.max(...highs);
 
+  // Quantitative forecast (placeholder moving-average + volatility model; see
+  // src/lib/forecast/registry.ts to swap in a more advanced engine later).
+  // Computed in the chart's native currency, like the candles themselves.
+  const lastCandleTime = Number(candles[candles.length - 1].time);
+  const prevCandleTime = candles.length > 1 ? Number(candles[candles.length - 2].time) : lastCandleTime - 86400;
+  const stepSeconds = Math.max(1, lastCandleTime - prevCandleTime);
+  const forecast = activeForecastModel.generate(closes, lastCandleTime, stepSeconds);
+
+  // Trading signal + ATR-based risk management, derived from the same
+  // EMA/RSI/MACD-based bias computed above.
+  const tradingSignal = deriveTradingSignal(summary.bias, summary.confidence, lastPrice, candles, priceLevels);
+
+  // Convert the summary price fields to the requested display currency. Only
+  // USD<->EUR is supported; the chart's candles/levels stay in native currency.
+  const nativeCurrency = (meta?.currency || 'USD').toUpperCase();
+  let outputCurrency = nativeCurrency;
+
+  let currentPrice = typeof meta?.regularMarketPrice === 'number' ? meta.regularMarketPrice : lastPrice;
+  let previousClose = typeof meta?.regularMarketPreviousClose === 'number' ? meta.regularMarketPreviousClose : candles[0].open;
+  let change = typeof meta?.regularMarketChange === 'number' ? meta.regularMarketChange : currentPrice - candles[0].open;
+  const changePercent = typeof meta?.regularMarketChangePercent === 'number' ? meta.regularMarketChangePercent : ((currentPrice - candles[0].open) / candles[0].open) * 100;
+
+  const conversionRate = await resolveConversionRate(nativeCurrency, requestedCurrency);
+  if (conversionRate !== null && conversionRate !== 1) {
+    currentPrice *= conversionRate;
+    previousClose *= conversionRate;
+    change *= conversionRate;
+    outputCurrency = requestedCurrency;
+    // changePercent is a ratio and is unaffected by currency conversion.
+  }
+
   return {
     candles,
     priceLevels,
@@ -162,47 +204,49 @@ function calculateTechnicalAnalysis(
       {
         type: 'EMA',
         period: 20,
-        data: ema20.map((value, idx) => ({
+        data: sanitizeTimeSeries(ema20.map((value, idx) => ({
           time: candles[candles.length - ema20.length + idx]?.time ?? candles[candles.length - 1].time,
           value,
-        })),
+        }))),
         color: '#f7931a',
         visible: true,
       },
       {
         type: 'EMA',
         period: 50,
-        data: ema50.map((value, idx) => ({
+        data: sanitizeTimeSeries(ema50.map((value, idx) => ({
           time: candles[candles.length - ema50.length + idx]?.time ?? candles[candles.length - 1].time,
           value,
-        })),
+        }))),
         color: '#00bcd4',
         visible: true,
       },
       {
         type: 'SMA',
         period: 200,
-        data: sma200.map((value, idx) => ({
+        data: sanitizeTimeSeries(sma200.map((value, idx) => ({
           time: candles[candles.length - sma200.length + idx]?.time ?? candles[candles.length - 1].time,
           value,
-        })),
+        }))),
         color: '#e91e63',
         visible: true,
       },
     ],
     patterns,
-    rsi: rsi.map((value, idx) => ({
+    rsi: sanitizeTimeSeries(rsi.map((value, idx) => ({
       time: candles[idx + (closes.length - rsi.length)]?.time ?? candles[candles.length - 1].time,
       value,
-    })),
-    macd: macd.histogram.map((h, idx) => ({
+    }))),
+    macd: sanitizeTimeSeries(macd.histogram.map((h, idx) => ({
       time: candles[idx + (closes.length - macd.histogram.length)]?.time ?? candles[candles.length - 1].time,
       macd: macd.macdLine[idx + (closes.length - macd.macdLine.length)] ?? 0,
       signal: macd.signalLine[idx + (closes.length - macd.signalLine.length)] ?? 0,
       histogram: h,
-    })),
-    volume: volumeData,
+    }))),
+    volume: sanitizeTimeSeries(volumeData),
     summary,
+    forecast,
+    tradingSignal,
     metadata: {
       symbol: meta?.symbol || symbol,
       timeframe: formatInterval(interval),
@@ -213,11 +257,11 @@ function calculateTechnicalAnalysis(
         high: roundPrice(maxPrice),
         low: roundPrice(minPrice),
       },
-      currentPrice: typeof meta?.regularMarketPrice === 'number' ? roundPrice(meta.regularMarketPrice) : roundPrice(lastPrice),
-      previousClose: typeof meta?.regularMarketPreviousClose === 'number' ? roundPrice(meta.regularMarketPreviousClose) : roundPrice(candles[0].open),
-      change: typeof meta?.regularMarketChange === 'number' ? roundPrice(meta.regularMarketChange) : roundPrice(lastPrice - candles[0].open),
-      changePercent: typeof meta?.regularMarketChangePercent === 'number' ? roundPrice(meta.regularMarketChangePercent) : roundPrice(((lastPrice - candles[0].open) / candles[0].open) * 100),
-      currency: meta?.currency || 'USD',
+      currentPrice: roundPrice(currentPrice),
+      previousClose: roundPrice(previousClose),
+      change: roundPrice(change),
+      changePercent: roundPrice(changePercent),
+      currency: outputCurrency,
     },
   } as AnalysisResult;
 }
@@ -441,6 +485,13 @@ function generateTrendLines(candles: CandleData[]) {
   return trendLines;
 }
 
+// NOTE: `description` below is hardcoded English prose, same as the signal
+// messages and outlook/recommendation text in generateSummary() further
+// down. The frontend pattern-matches these fixed templates to translate them
+// (see src/lib/translateMarketText.ts) rather than this API returning i18n
+// keys + params directly. If these templates change, update that file too —
+// a cleaner long-term fix would be for this route to return structured
+// {key, params} data and let the frontend render the sentence per locale.
 function detectPatterns(candles: CandleData[], ema20: number[], ema50: number[]): Pattern[] {
   const patterns: Pattern[] = [];
   const closes = candles.map((c) => c.close);
@@ -544,6 +595,9 @@ function detectPatterns(candles: CandleData[], ema20: number[], ema50: number[])
   return patterns;
 }
 
+// NOTE: signal.message, the returned outlook and recommendation strings are
+// hardcoded English prose. See the comment on detectPatterns() above — the
+// frontend translates these via src/lib/translateMarketText.ts.
 function generateSummary(
   candles: CandleData[],
   ema20: number[],

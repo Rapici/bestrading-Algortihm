@@ -6,6 +6,8 @@ import {
   ChartSettings 
 } from '@/types';
 
+export type LanguageCode = 'ca' | 'es' | 'en';
+
 interface AppState {
   // Upload state
   uploadState: UploadState;
@@ -46,7 +48,15 @@ interface AppState {
   
   activePanel: 'analysis' | 'indicators' | 'settings';
   setActivePanel: (panel: 'analysis' | 'indicators' | 'settings') => void;
-  
+
+  // Display currency for prices (EUR by default, with an option to switch to USD)
+  displayCurrency: 'EUR' | 'USD';
+  setDisplayCurrency: (currency: 'EUR' | 'USD') => void;
+
+  // UI language (drives the header's language dropdown and AI analysis output language)
+  language: LanguageCode;
+  setLanguage: (language: LanguageCode) => void;
+
   // Reset
   reset: () => void;
 }
@@ -130,7 +140,15 @@ export const useAppStore = create<AppState>((set) => ({
   
   activePanel: 'analysis',
   setActivePanel: (panel) => set({ activePanel: panel }),
-  
+
+  // Display currency
+  displayCurrency: 'EUR',
+  setDisplayCurrency: (currency) => set({ displayCurrency: currency }),
+
+  // UI language
+  language: 'ca',
+  setLanguage: (language) => set({ language }),
+
   // Reset
   reset: () =>
     set({
@@ -143,5 +161,7 @@ export const useAppStore = create<AppState>((set) => ({
       maSettings: defaultMaSettings,
       showOriginalImage: false,
       activePanel: 'analysis',
+      displayCurrency: 'EUR',
+      language: 'ca',
     }),
 }));
