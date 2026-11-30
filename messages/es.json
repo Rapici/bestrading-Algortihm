@@ -106,7 +106,10 @@
   "chart": {
     "dateFrom": "Fecha inicio",
     "dateTo": "Fecha fin",
-    "applyRange": "Aplicar rango"
+    "applyRange": "Aplicar rango",
+    "compare": "Comparar",
+    "compareHint": "Haz clic en dos puntos del gráfico para compararlos.",
+    "compareReset": "Borrar comparación"
   },
   "forecast": {
     "title": "Quant Forecast",

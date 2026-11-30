@@ -11,10 +11,16 @@ import {
   Time,
 } from 'lightweight-charts';
 import { useTranslations } from 'next-intl';
-import { Calendar } from 'lucide-react';
+import { Calendar, GitCompareArrows, X } from 'lucide-react';
 import { useAppStore } from '@/store/useAppStore';
 import { CandleData } from '@/types';
 import { sanitizeTimeSeries } from '@/lib/sanitizeTimeSeries';
+import { cn, formatPrice } from '@/lib/utils';
+
+interface ComparePoint {
+  time: number;
+  price: number;
+}
 
 export default function TradingChart() {
   const t = useTranslations();
@@ -33,6 +39,8 @@ export default function TradingChart() {
   const { analysisResult, indicators, chartSettings } = useAppStore();
   const [rangeFrom, setRangeFrom] = useState('');
   const [rangeTo, setRangeTo] = useState('');
+  const [compareMode, setCompareMode] = useState(false);
+  const [comparePoints, setComparePoints] = useState<ComparePoint[]>([]);
 
   const applyDateRange = useCallback(() => {
     if (!chartRef.current || !rangeFrom || !rangeTo) return;
@@ -41,6 +49,11 @@ export default function TradingChart() {
     if (!from || !to || from >= to) return;
     chartRef.current.timeScale().setVisibleRange({ from, to });
   }, [rangeFrom, rangeTo]);
+
+  const toggleCompareMode = useCallback(() => {
+    setCompareMode((prev) => !prev);
+    setComparePoints([]);
+  }, []);
 
   // Initialize chart
   useEffect(() => {
@@ -359,6 +372,56 @@ export default function TradingChart() {
     });
   }, [indicators]);
 
+  // Compare mode: clicking two points on the chart shows the price/time
+  // delta between them (like a broker's "Comparar" chart tool).
+  useEffect(() => {
+    if (!compareMode || !chartRef.current || !candleSeriesRef.current) return;
+
+    const chart = chartRef.current;
+    const candleSeries = candleSeriesRef.current;
+
+    const handleClick = (param: { time?: Time; seriesData: Map<unknown, unknown> }) => {
+      if (!param.time) return;
+      const bar = param.seriesData.get(candleSeries) as { close?: number } | undefined;
+      if (!bar || typeof bar.close !== 'number') return;
+
+      const point: ComparePoint = { time: param.time as unknown as number, price: bar.close };
+      setComparePoints((prev) => (prev.length >= 2 ? [point] : [...prev, point]));
+    };
+
+    chart.subscribeClick(handleClick);
+    return () => chart.unsubscribeClick(handleClick);
+  }, [compareMode]);
+
+  // Draw/clear the two comparison markers on the candle series.
+  useEffect(() => {
+    if (!candleSeriesRef.current) return;
+
+    if (comparePoints.length === 0) {
+      candleSeriesRef.current.setMarkers([]);
+      return;
+    }
+
+    candleSeriesRef.current.setMarkers(
+      comparePoints.map((p, idx) => ({
+        time: p.time as Time,
+        position: 'aboveBar' as const,
+        shape: 'circle' as const,
+        color: idx === 0 ? '#2962ff' : '#9c27b0',
+        text: idx === 0 ? 'A' : 'B',
+      }))
+    );
+  }, [comparePoints]);
+
+  const compareResult =
+    comparePoints.length === 2
+      ? (() => {
+          const [a, b] = [...comparePoints].sort((x, y) => x.time - y.time);
+          const changePercent = ((b.price - a.price) / a.price) * 100;
+          return { a, b, changeAbsolute: b.price - a.price, changePercent };
+        })()
+      : null;
+
   return (
     <div className="w-full h-full relative">
       <div
@@ -431,7 +494,67 @@ export default function TradingChart() {
         >
           {t('chart.applyRange')}
         </button>
+        <button
+          onClick={toggleCompareMode}
+          className={cn(
+            'flex items-center gap-1 px-2 py-1 rounded transition-colors',
+            compareMode ? 'bg-tv-accent-purple text-white' : 'bg-tv-bg-tertiary text-tv-text-secondary hover:text-tv-text-primary'
+          )}
+        >
+          <GitCompareArrows className="w-3.5 h-3.5" />
+          {t('chart.compare')}
+        </button>
       </div>
+
+      {/* Compare mode hint / result */}
+      {compareMode && (
+        <div className="absolute top-14 right-3 bg-tv-bg-secondary/95 border border-tv-border rounded-lg px-3 py-2 text-xs max-w-[260px]">
+          {!compareResult ? (
+            <p className="text-tv-text-muted">{t('chart.compareHint')}</p>
+          ) : (
+            <div className="space-y-1">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-tv-text-muted">
+                  {new Date(compareResult.a.time * 1000).toLocaleString()}
+                </span>
+                <span className="font-mono text-tv-text-primary">
+                  {formatPrice(compareResult.a.price)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-tv-text-muted">
+                  {new Date(compareResult.b.time * 1000).toLocaleString()}
+                </span>
+                <span className="font-mono text-tv-text-primary">
+                  {formatPrice(compareResult.b.price)}
+                </span>
+              </div>
+              <div
+                className={cn(
+                  'flex items-center justify-between gap-3 pt-1 border-t border-tv-border font-semibold',
+                  compareResult.changePercent >= 0 ? 'text-tv-positive' : 'text-tv-negative'
+                )}
+              >
+                <span>
+                  {compareResult.changePercent >= 0 ? '+' : ''}
+                  {compareResult.changePercent.toFixed(2)}%
+                </span>
+                <span className="font-mono">
+                  {compareResult.changeAbsolute >= 0 ? '+' : ''}
+                  {formatPrice(compareResult.changeAbsolute)}
+                </span>
+              </div>
+            </div>
+          )}
+          <button
+            onClick={() => setComparePoints([])}
+            className="mt-2 flex items-center gap-1 text-tv-text-muted hover:text-tv-text-primary"
+          >
+            <X className="w-3 h-3" />
+            {t('chart.compareReset')}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
