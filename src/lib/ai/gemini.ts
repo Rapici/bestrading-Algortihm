@@ -1,8 +1,7 @@
 import { AIProvider } from './types';
 
-// gemini-2.5-flash: Google's current flash model.
 // Set GEMINI_MODEL to override if this one is retired too.
-const DEFAULT_MODEL = 'gemini-2.5-flash';
+const DEFAULT_MODEL = 'gemini-3.8-flash';
 
 export const geminiProvider: AIProvider = {
   id: 'gemini',
